@@ -18,15 +18,52 @@ Replace this paragraph with your own summary of what your version does.
 ## How The System Works
 
 Explain your design in plain language.
+Streaming platforms use recommendation systems to predict what users might like. Collaborative filtering recommends content based on the behavior of similar users, focusing on “whether others are similar to you”; content-based filtering recommends content based on the attributes of the song or video itself, focusing on “whether the content itself is similar.” 
 
 Some prompts to answer:
 
 - What features does each `Song` use in your system
-  - For example: genre, mood, energy, tempo
-- What information does your `UserProfile` store
-- How does your `Recommender` compute a score for each song
-- How do you choose which songs to recommend
+  "mood"， “genre", "energy", "tempo_bpm", "valence", "acousticness".
 
+- What information does your `UserProfile` store
+  class UserProfile:
+    def __init__(self, user_id):
+        self.user_id = user_id
+        self.liked_songs = []
+        self.favorite_genres = []
+        self.preferred_moods = []
+
+        self.avg_energy = 0.0
+        self.avg_tempo_bpm = 0.0
+        self.avg_valence = 0.0
+        self.avg_danceability = 0.0
+        self.avg_acousticness = 0.0
+
+
+
+- How does your `Recommender` compute a score for each song
+  | Song feature   | Compared with             |
+| -------------- | ------------------------- |
+| `genre`        | user’s `favorite_genres`  |
+| `mood`         | user’s `preferred_moods`  |
+| `energy`       | user’s `avg_energy`       |
+| `tempo_bpm`    | user’s `avg_tempo_bpm`    |
+| `valence`      | user’s `avg_valence`      |
+| `danceability` | user’s `avg_danceability` |
+| `acousticness` | user’s `avg_acousticness` |
+
+
+- How do you choose which songs to recommend
+  The Recommender chooses songs by ranking all available songs according to how well they match the user’s profile.
+
+The basic process is:
+
+1. Read the user's preferences from UserProfile.
+2. Compare every song in the dataset against those preferences.
+3. Give each song a recommendation score.
+4. Remove songs the user already liked or already listened to.
+5. Sort the remaining songs from highest score to lowest score.
+6. Recommend the top-scoring songs.
 You can include a simple diagram or bullet list if helpful.
 
 ---
