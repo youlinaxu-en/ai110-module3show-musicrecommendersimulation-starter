@@ -43,17 +43,17 @@ The dictionary-based taste profile used by the simulation is:
 
 ```python
 user_prefs = {
-    "favorite_genre": "synthwave",
-    "favorite_mood": "moody",
-    "target_energy": 0.75,
-    "target_tempo_bpm": 110,
-    "target_valence": 0.55,
-    "target_danceability": 0.70,
-    "target_acousticness": 0.25,
+    "favorite_genre": "pop",
+    "favorite_mood": "happy",
+    "target_energy": 0.80,
+    "target_tempo_bpm": 120,
+    "target_valence": 0.85,
+    "target_danceability": 0.80,
+    "target_acousticness": 0.20,
 }
 ```
 
-I chose this profile because it describes a listener who likes moody, medium-high energy music with a steady beat and mostly electronic sound. It should score a synthwave song like "Night Drive Loop" highly, while separating it from very intense rock songs and very chill lofi songs.
+I chose this profile because it describes a listener who likes upbeat pop music with a happy mood, high valence, strong danceability, and low acousticness. It should score a song like "Sunrise City" highly, while separating it from very intense rock songs and very chill lofi songs.
 
 AI critique prompt:
 
@@ -61,19 +61,19 @@ AI critique prompt:
 I am building a content-based music recommender. My proposed user taste profile is:
 
 {
-    "favorite_genre": "synthwave",
-    "favorite_mood": "moody",
-    "target_energy": 0.75,
-    "target_tempo_bpm": 110,
-    "target_valence": 0.55,
-    "target_danceability": 0.70,
-    "target_acousticness": 0.25
+    "favorite_genre": "pop",
+    "favorite_mood": "happy",
+    "target_energy": 0.80,
+    "target_tempo_bpm": 120,
+    "target_valence": 0.85,
+    "target_danceability": 0.80,
+    "target_acousticness": 0.20
 }
 
 Will these preferences allow my recommender to differentiate between an intense rock song and a chill lofi song? Is this profile specific enough to create useful recommendations, or is it too narrow because it focuses too strongly on one genre and mood?
 ```
 
- This profile should differentiate between intense rock and chill lofi because it uses several numerical features, not just genre. Intense rock may match the higher energy but will usually be too fast, less moody, and less close to the target genre. Chill lofi may match a calmer mood but will usually be too low-energy, too slow, and too acoustic. The main limitation is that the profile is fairly narrow, so the recommender may over-favor synthwave and miss nearby styles unless numerical similarity is weighted strongly enough.
+This profile should differentiate between intense rock and chill lofi because it uses several numerical features, not just genre. Intense rock may match the higher energy but will usually be too fast, less happy, and less close to the target genre. Chill lofi may match a calmer listening style but will usually be too low-energy, too slow, and too acoustic. The main limitation is that the profile is fairly narrow, so the recommender may over-favor pop and miss nearby styles unless numerical similarity is weighted strongly enough.
 
 Algorithm recipe:
 
@@ -171,15 +171,31 @@ You can add more tests in `tests/test_recommender.py`.
 
 ## Sample Recommendation Output
 
-Paste a sample of your recommender's output here as a text block so a reader can see what it produces:
-
 ```
-# e.g.:
-# User profile: genre=indie, mood=chill, energy=low
-# Recommendations:
-#   1. ...
-#   2. ...
-#   3. ...
+Loaded songs: 17
+
+Top Recommendations
+===================
+
+1. Sunrise City by Neon Echo
+   Score: 6.93
+   Reasons: genre match (+2.0); mood match (+1.0); energy similarity (+0.98); tempo_bpm similarity (+0.73); valence similarity (+0.74); danceability similarity (+0.74); acousticness similarity (+0.73)
+
+2. Gym Hero by Max Pulse
+   Score: 5.55
+   Reasons: genre match (+2.0); energy similarity (+0.87); tempo_bpm similarity (+0.66); valence similarity (+0.69); danceability similarity (+0.69); acousticness similarity (+0.64)
+
+3. Rooftop Lights by Indigo Parade
+   Score: 4.77
+   Reasons: mood match (+1.0); energy similarity (+0.96); tempo_bpm similarity (+0.72); valence similarity (+0.72); danceability similarity (+0.74); acousticness similarity (+0.64)
+
+4. Carnival Sky by Solar Marimba
+   Score: 3.79
+   Reasons: energy similarity (+0.99); tempo_bpm similarity (+0.69); valence similarity (+0.73); danceability similarity (+0.71); acousticness similarity (+0.68)
+
+5. Night Drive Loop by Neon Echo
+   Score: 3.54
+   Reasons: energy similarity (+0.95); tempo_bpm similarity (+0.68); valence similarity (+0.48); danceability similarity (+0.70); acousticness similarity (+0.73)
 ```
 
 **Screenshot or video** *(optional)*: <!-- Insert a screenshot or demo video link here -->
