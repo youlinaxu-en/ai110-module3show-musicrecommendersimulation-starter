@@ -17,55 +17,121 @@ Replace this paragraph with your own summary of what your version does.
 
 ## How The System Works
 
-Explain your design in plain language.
-Streaming platforms use recommendation systems to predict what users might like. Collaborative filtering recommends content based on the behavior of similar users, focusing on “whether others are similar to you”; content-based filtering recommends content based on the attributes of the song or video itself, focusing on “whether the content itself is similar.” 
+Real-world recommendation systems try to predict what a user will like by comparing information about the user with information about the available items. Some systems use behavior from many users, such as listens, skips, likes, and playlist adds. My simulation is simpler: it will prioritize content-based matching, so songs score higher when their genre, mood, energy, and acoustic style are close to the user's stated preferences.
 
-Some prompts to answer:
+Each `Song` uses these features:
 
-- What features does each `Song` use in your system
-  "mood"， “genre", "energy", "tempo_bpm", "valence", "acousticness".
+- `id`
+- `title`
+- `artist`
+- `genre`
+- `mood`
+- `energy`
+- `tempo_bpm`
+- `valence`
+- `danceability`
+- `acousticness`
 
-- What information does your `UserProfile` store
-  class UserProfile:
-    def __init__(self, user_id):
-        self.user_id = user_id
-        self.liked_songs = []
-        self.favorite_genres = []
-        self.preferred_moods = []
+The object-based `UserProfile` uses these features:
 
-        self.avg_energy = 0.0
-        self.avg_tempo_bpm = 0.0
-        self.avg_valence = 0.0
-        self.avg_danceability = 0.0
-        self.avg_acousticness = 0.0
+- `favorite_genre`
+- `favorite_mood`
+- `target_energy`
+- `likes_acoustic`
 
+The dictionary-based taste profile used by the simulation is:
 
+```python
+user_prefs = {
+    "favorite_genre": "synthwave",
+    "favorite_mood": "moody",
+    "target_energy": 0.75,
+    "target_tempo_bpm": 110,
+    "target_valence": 0.55,
+    "target_danceability": 0.70,
+    "target_acousticness": 0.25,
+}
+```
 
-- How does your `Recommender` compute a score for each song
-  | Song feature   | Compared with             |
-| -------------- | ------------------------- |
-| `genre`        | user’s `favorite_genres`  |
-| `mood`         | user’s `preferred_moods`  |
-| `energy`       | user’s `avg_energy`       |
-| `tempo_bpm`    | user’s `avg_tempo_bpm`    |
-| `valence`      | user’s `avg_valence`      |
-| `danceability` | user’s `avg_danceability` |
-| `acousticness` | user’s `avg_acousticness` |
+I chose this profile because it describes a listener who likes moody, medium-high energy music with a steady beat and mostly electronic sound. It should score a synthwave song like "Night Drive Loop" highly, while separating it from very intense rock songs and very chill lofi songs.
 
+AI critique prompt:
 
-- How do you choose which songs to recommend
-  The Recommender chooses songs by ranking all available songs according to how well they match the user’s profile.
+```text
+I am building a content-based music recommender. My proposed user taste profile is:
 
-The basic process is:
+{
+    "favorite_genre": "synthwave",
+    "favorite_mood": "moody",
+    "target_energy": 0.75,
+    "target_tempo_bpm": 110,
+    "target_valence": 0.55,
+    "target_danceability": 0.70,
+    "target_acousticness": 0.25
+}
 
-1. Read the user's preferences from UserProfile.
-2. Compare every song in the dataset against those preferences.
-3. Give each song a recommendation score.
-4. Remove songs the user already liked or already listened to.
-5. Sort the remaining songs from highest score to lowest score.
-6. Recommend the top-scoring songs.
-You can include a simple diagram or bullet list if helpful.
+Will these preferences allow my recommender to differentiate between an intense rock song and a chill lofi song? Is this profile specific enough to create useful recommendations, or is it too narrow because it focuses too strongly on one genre and mood?
+```
 
+ This profile should differentiate between intense rock and chill lofi because it uses several numerical features, not just genre. Intense rock may match the higher energy but will usually be too fast, less moody, and less close to the target genre. Chill lofi may match a calmer mood but will usually be too low-energy, too slow, and too acoustic. The main limitation is that the profile is fairly narrow, so the recommender may over-favor synthwave and miss nearby styles unless numerical similarity is weighted strongly enough.
+
+Algorithm recipe:
+
+The recommender will give each song a score based on a mix of exact category matches and numerical similarity. Genre should matter the most because it is a strong signal for the overall style of the song. Mood should also matter, but slightly less, because two songs can share a mood while sounding very different. Numerical features should reward closeness to the user's target values instead of simply rewarding higher values.
+
+Scoring Logic Design prompt:
+
+```text
+I am designing scoring logic for a content-based music recommender and I attached songs.csv. Each song has genre, mood, energy, tempo_bpm, valence, danceability, and acousticness. My user profile has favorite_genre, favorite_mood, target_energy, target_tempo_bpm, target_valence, target_danceability, and target_acousticness.
+
+What point-weighting strategy should I use to balance exact matches and numerical similarity? For example, should a mood match count as much as a genre match, or should genre be worth more? I want the system to clearly distinguish between intense rock and chill lofi while still allowing songs from nearby styles to score well if their numerical features are close to the user's targets.
+```
+
+Final scoring rule:
+
+- Add `2.0` points if the song's `genre` matches `favorite_genre`.
+- Add `1.0` point if the song's `mood` matches `favorite_mood`.
+- Add up to `1.0` point for `energy` similarity using `1 - abs(song_energy - target_energy)`.
+- Add up to `0.75` points for `tempo_bpm` similarity, with closer tempos scoring higher.
+- Add up to `0.75` points for `valence` similarity using closeness to `target_valence`.
+- Add up to `0.75` points for `danceability` similarity using closeness to `target_danceability`.
+- Add up to `0.75` points for `acousticness` similarity using closeness to `target_acousticness`.
+
+After scoring every song, the recommender will sort songs from highest score to lowest score and return the top results. This means a perfect genre match helps a lot, but a song can still rank well if several numerical features are close to the user's taste profile.
+
+The `Recommender` will score each song by checking whether its genre and mood match the user's favorites, whether its energy is close to the user's target energy, and whether its acousticness fits the user's acoustic preference. After each song has a score, the system will rank the songs from highest score to lowest score and recommend the top results.
+
+Input
+user_prefs dictionary
+favorite_genre, favorite_mood, target_energy, target_tempo_bpm,
+target_valence, target_danceability, target_acousticness
+
+        ↓
+
+Load Songs
+read data/songs.csv
+turn each row into a song dictionary
+
+        ↓
+
+Process: Scoring Loop
+for each song in songs:
+    start score at 0
+    add points for genre match
+    add points for mood match
+    add similarity points for energy
+    add similarity points for tempo
+    add similarity points for valence
+    add similarity points for danceability
+    add similarity points for acousticness
+    save song + score + explanation
+
+        ↓
+
+Output: Ranking
+sort scored songs from highest score to lowest score
+take the top k songs
+return top recommendations
 ---
 
 ## Getting Started
