@@ -171,34 +171,30 @@ You can add more tests in `tests/test_recommender.py`.
 
 ## Sample Recommendation Output
 
-```
 Loaded songs: 17
 
-Top Recommendations
-===================
+Top Recommendations: High-Energy Pop
+====================================
 
 1. Sunrise City by Neon Echo
-   Score: 6.93
-   Reasons: genre match (+2.0); mood match (+1.0); energy similarity (+0.98); tempo_bpm similarity (+0.73); valence similarity (+0.74); danceability similarity (+0.74); acousticness similarity (+0.73)
+   Score: 6.76
+   Reasons: genre match (+2.0); mood match (+1.0); energy similarity (+0.92); tempo_bpm similarity (+0.70); valence similarity (+0.72); danceability similarity (+0.70); acousticness similarity (+0.73)
 
 2. Gym Hero by Max Pulse
-   Score: 5.55
-   Reasons: genre match (+2.0); energy similarity (+0.87); tempo_bpm similarity (+0.66); valence similarity (+0.69); danceability similarity (+0.69); acousticness similarity (+0.64)
+   Score: 5.74
+   Reasons: genre match (+2.0); energy similarity (+0.97); tempo_bpm similarity (+0.70); valence similarity (+0.67); danceability similarity (+0.73); acousticness similarity (+0.68)
 
 3. Rooftop Lights by Indigo Parade
-   Score: 4.77
-   Reasons: mood match (+1.0); energy similarity (+0.96); tempo_bpm similarity (+0.72); valence similarity (+0.72); danceability similarity (+0.74); acousticness similarity (+0.64)
+   Score: 4.62
+   Reasons: mood match (+1.0); energy similarity (+0.86); tempo_bpm similarity (+0.74); valence similarity (+0.70); danceability similarity (+0.72); acousticness similarity (+0.60)
 
 4. Carnival Sky by Solar Marimba
-   Score: 3.79
-   Reasons: energy similarity (+0.99); tempo_bpm similarity (+0.69); valence similarity (+0.73); danceability similarity (+0.71); acousticness similarity (+0.68)
+   Score: 3.75
+   Reasons: energy similarity (+0.89); tempo_bpm similarity (+0.73); valence similarity (+0.75); danceability similarity (+0.74); acousticness similarity (+0.64)
 
-5. Night Drive Loop by Neon Echo
-   Score: 3.54
-   Reasons: energy similarity (+0.95); tempo_bpm similarity (+0.68); valence similarity (+0.48); danceability similarity (+0.70); acousticness similarity (+0.73)
-```
-
-**Screenshot or video** *(optional)*: <!-- Insert a screenshot or demo video link here -->
+5. Redline Anthem by Bassline Kings
+   Score: 3.55
+   Reasons: energy similarity (+0.98); tempo_bpm similarity (+0.53); valence similarity (+0.63); danceability similarity (+0.71); acousticness similarity (+0.70)
 
 ---
 
