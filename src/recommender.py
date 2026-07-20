@@ -84,12 +84,12 @@ def score_song(user_prefs: Dict, song: Dict) -> Tuple[float, List[str]]:
     reasons = []
 
     if song["genre"].lower() == user_prefs["favorite_genre"].lower():
-        score += 2.0
-        reasons.append("genre match (+2.0)")
+        score += 1.0
+        reasons.append("genre match (+1.0)")
 
     if song["mood"].lower() == user_prefs["favorite_mood"].lower():
-        score += 1.0
-        reasons.append("mood match (+1.0)")
+        score += 0.5
+        reasons.append("mood match (+0.5)")
 
     numeric_rules = [
         ("energy", "target_energy", 1.0),

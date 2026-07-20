@@ -200,25 +200,43 @@ Top Recommendations: High-Energy Pop
 
 ## Experiments You Tried
 
-Use this section to document the experiments you ran. For example:
+I tested several different user profiles.
 
-- What happened when you changed the weight on genre from 2.0 to 0.5
-- What happened when you added tempo or valence to the score
-- How did your system behave for different types of users
+The High-Energy Pop profile recommended bright and fast songs like "Sunrise City" and "Gym Hero."
+
+The Chill Lofi profile shifted toward slower and more acoustic songs like "Focus Flow," "Midnight Coding," and "Library Rain."
+
+The Deep Intense Rock profile preferred high-energy songs with a stronger mood, such as "Storm Runner."
+
+I also tested edge-case profiles like Sad High-Energy Dance and Acoustic Metal Ballad.
+
+Those profiles showed that the system can be tricked by conflicting preferences.
+
+For example, Sad High-Energy Dance wanted a sad mood, but it still recommended energetic songs first because energy and danceability added many points.
+
+I also experimented with the scoring weights.
+
+Lowering genre and mood weights made numeric features matter more.
+
+This allowed nearby songs from other genres to rank higher, but it also made exact genre matches less important.
+
+Adding tempo, valence, danceability, and acousticness made the recommendations feel more specific than using only genre, mood, and energy.
 
 ---
 
 ## Limitations and Risks
 
-Summarize some limitations of your recommender.
+This recommender only works on a tiny catalog of 17 songs.
 
-Examples:
+It does not understand lyrics, language, artist history, or real listener behavior.
 
-- It only works on a tiny catalog
-- It does not understand lyrics or language
-- It might over favor one genre or mood
+It may over-favor songs that match numeric features even when the genre or mood feels wrong.
 
-You will go deeper on this in your model card.
+It may also be unfair to users who like genres that only appear once in the dataset.
+
+Those users may get "close enough" songs instead of true matches.
+
+The system could also create filter bubbles because it keeps rewarding songs that are similar to the user's stated profile.
 
 ---
 
@@ -228,10 +246,7 @@ Read and complete `model_card.md`:
 
 [**Model Card**](model_card.md)
 
-Write 1 to 2 paragraphs here about what you learned:
+I learned that recommenders turn data into predictions by turning user preferences and song features into a score. Even a simple scoring rule can create recommendations that feel personal. I also learned that small changes in weights can change the results a lot. If genre is weighted too strongly, the system may ignore interesting songs from nearby genres. If numeric features are weighted too strongly, the system may ignore the user's emotional goal.
 
-- about how recommenders turn data into predictions
-- about where bias or unfairness could show up in systems like this
-
-
+I also learned that bias can show up in simple systems. A small dataset can make some genres or moods easier to recommend than others. A user with unusual taste may get weaker results because the catalog does not represent them well. AI tools helped me think of edge cases, but I had to double-check the actual output to see what the recommender really did.
 
